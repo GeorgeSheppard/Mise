@@ -108,7 +108,7 @@ function InstructionsList({
   instructions,
   partIndex,
 }: {
-  instructions: string[]
+  instructions: RecipePart["instructions"]
   partIndex: number
 }) {
   const [completed, setCompleted] = useState<Set<number>>(new Set())
@@ -160,9 +160,30 @@ function InstructionsList({
                       : "text-foreground"
                   }`}
                 >
-                  {step}
+                  {step.text}
                 </p>
               </button>
+              {step.ingredients.length > 0 && (
+                <ul
+                  className={`ml-9 mt-1.5 flex flex-wrap gap-1.5 transition-opacity ${
+                    isDone ? "opacity-50" : ""
+                  }`}
+                  aria-label="Ingredients for this step"
+                >
+                  {step.ingredients.map((ingredient, j) => (
+                    <li
+                      key={`${partIndex}-step-${i}-ing-${j}`}
+                      className="rounded-full bg-secondary/80 px-2.5 py-0.5 text-xs text-secondary-foreground"
+                    >
+                      <span className="font-medium tabular-nums">
+                        {ingredient.amount}
+                        {ingredient.unit ? ` ${ingredient.unit}` : ""}
+                      </span>{" "}
+                      {ingredient.name}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </li>
           )
         })}

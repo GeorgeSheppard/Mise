@@ -2,7 +2,7 @@ import Image from "@/components/ui/next-image-compat"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Clock, Users, ChefHat, Minus, Plus } from "lucide-react"
-import type { Recipe } from "@/lib/recipe-data"
+import type { Macros, Recipe } from "@/lib/recipe-data"
 
 const difficultyColor = {
   Easy: "bg-accent text-accent-foreground",
@@ -90,6 +90,37 @@ export function RecipeHeader({
             )}
           </div>
         )}
+        {recipe.macrosPerServing && <MacrosSummary macros={recipe.macrosPerServing} />}
+      </div>
+    </div>
+  )
+}
+
+function MacrosSummary({ macros }: { macros: Macros }) {
+  const items = [
+    { label: "Calories", value: `${Math.round(macros.calories)} kcal` },
+    { label: "Protein", value: `${Math.round(macros.protein)}g` },
+    { label: "Carbs", value: `${Math.round(macros.carbohydrates)}g` },
+    { label: "Fat", value: `${Math.round(macros.fat)}g` },
+    { label: "Fibre", value: `${Math.round(macros.fibre)}g` },
+  ]
+
+  return (
+    <div className="flex flex-col gap-2">
+      <span className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none">
+        Per serving (estimated)
+      </span>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+        {items.map(({ label, value }) => (
+          <div key={label} className="flex flex-col rounded-lg bg-secondary/60 px-3 py-2">
+            <span className="text-[10px] text-muted-foreground uppercase tracking-wide leading-none">
+              {label}
+            </span>
+            <span className="text-sm font-medium text-foreground tabular-nums leading-snug pt-0.5">
+              {value}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   )
