@@ -23,6 +23,7 @@ export interface IInstruction {
    * Assumed false
    */
   optional?: boolean;
+  ingredients?: string[];
 }
 
 export interface IQuantity {

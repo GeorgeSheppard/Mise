@@ -1,5 +1,6 @@
 import { IRecipe, IRecipeComponent, Unit } from "../../core/types/recipes";
-import type { Recipe, RecipePart, Ingredient, Macros } from "../recipe-data";
+import type { Recipe, RecipePart, Ingredient, Instruction, Macros } from "../recipe-data";
+import type { IInstruction } from "../../core/types/recipes";
 
 function unitToString(unit: Unit): string | undefined {
   switch (unit) {
@@ -26,26 +27,62 @@ function unitToString(unit: Unit): string | undefined {
   }
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Fallback for recipes saved before instructions listed their ingredients: match the
+// full name or its last word (e.g. "Red pepper" matches "Add the peppers").
+function mentionsIngredient(text: string, name: string): boolean {
+  const words = name.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return false;
+  const singular = (word: string) =>
+    word.endsWith("oes") ? word.slice(0, -2) : word.replace(/([^su])s$/, "$1");
+  const candidates = [words.join(" "), words[words.length - 1]]
+    .map(singular)
+    .filter((candidate) => candidate.length >= 3);
+  return candidates.some((candidate) =>
+    new RegExp(`\\b${escapeRegExp(candidate)}(e?s)?\\b`, "i").test(text)
+  );
+}
+
+function instructionIngredients(
+  instruction: IInstruction,
+  ingredients: Ingredient[]
+): Ingredient[] {
+  const withAmounts = ingredients.filter((ing) => ing.amount);
+  if (instruction.ingredients) {
+    const names = new Set(instruction.ingredients.map((name) => name.toLowerCase()));
+    return withAmounts.filter((ing) => names.has(ing.name.toLowerCase()));
+  }
+  return withAmounts.filter((ing) => mentionsIngredient(instruction.text, ing.name));
+}
+
 function componentToRecipePart(
   component: IRecipeComponent,
   scaleFactor: number
 ): RecipePart {
+  const ingredients = component.ingredients.map((ing): Ingredient => {
+    const rawValue = ing.quantity.value;
+    const amount =
+      rawValue !== undefined
+        ? parseFloat((rawValue * scaleFactor).toFixed(2)).toString()
+        : "";
+    const unit = unitToString(ing.quantity.unit);
+    return {
+      name: ing.name,
+      amount,
+      ...(unit ? { unit } : {}),
+    };
+  });
+
   return {
     title: component.name || "Main",
-    ingredients: component.ingredients.map((ing): Ingredient => {
-      const rawValue = ing.quantity.value;
-      const amount =
-        rawValue !== undefined
-          ? parseFloat((rawValue * scaleFactor).toFixed(2)).toString()
-          : "";
-      const unit = unitToString(ing.quantity.unit);
-      return {
-        name: ing.name,
-        amount,
-        ...(unit ? { unit } : {}),
-      };
-    }),
-    instructions: component.instructions.map((inst) => inst.text),
+    ingredients,
+    instructions: component.instructions.map(
+      (inst): Instruction => ({
+        text: inst.text,
+        ingredients: instructionIngredients(inst, ingredients),
+      })
+    ),
   };
 }
 

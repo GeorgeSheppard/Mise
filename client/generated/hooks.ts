@@ -446,6 +446,8 @@ export interface Macros {
 }
 
 export interface Instruction {
+  /** Names of the component's ingredients used in this step */
+  ingredients?: string[];
   /** Whether this step is optional */
   optional?: boolean;
   /** Instruction text */
