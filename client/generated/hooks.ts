@@ -429,6 +429,22 @@ export interface MealPlanDayEntry {
 
 export type MealPlan = MealPlanDayEntry[];
 
+/**
+ * Estimated macros for a single serving
+ */
+export interface Macros {
+  /** Energy in kcal */
+  calories: number;
+  /** Carbohydrates in grams */
+  carbohydrates: number;
+  /** Fat in grams */
+  fat: number;
+  /** Fibre in grams */
+  fibre: number;
+  /** Protein in grams */
+  protein: number;
+}
+
 export interface Instruction {
   /** Whether this step is optional */
   optional?: boolean;
@@ -472,6 +488,7 @@ export interface Component {
   ingredients: Ingredient[];
   /** List of instructions */
   instructions: Instruction[];
+  macros?: Macros;
   /** Component name */
   name: string;
   /** Number of servings */

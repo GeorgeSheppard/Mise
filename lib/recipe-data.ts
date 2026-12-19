@@ -10,6 +10,14 @@ export interface RecipePart {
   instructions: string[]
 }
 
+export interface Macros {
+  calories: number
+  protein: number
+  carbohydrates: number
+  fat: number
+  fibre: number
+}
+
 export interface Recipe {
   title: string
   description: string
@@ -23,4 +31,5 @@ export interface Recipe {
   tags: string[]
   parts: RecipePart[]
   notes?: string[]
+  macrosPerServing?: Macros
 }

@@ -1,5 +1,5 @@
 import { IRecipe, IRecipeComponent, Unit } from "../../core/types/recipes";
-import type { Recipe, RecipePart, Ingredient } from "../recipe-data";
+import type { Recipe, RecipePart, Ingredient, Macros } from "../recipe-data";
 
 function unitToString(unit: Unit): string | undefined {
   switch (unit) {
@@ -49,6 +49,19 @@ function componentToRecipePart(
   };
 }
 
+function sumMacrosPerServing(components: IRecipeComponent[]): Macros | undefined {
+  const withMacros = components.filter((component) => component.macros);
+  if (withMacros.length === 0) return undefined;
+
+  const total: Macros = { calories: 0, protein: 0, carbohydrates: 0, fat: 0, fibre: 0 };
+  for (const { macros } of withMacros) {
+    for (const key of Object.keys(total) as (keyof Macros)[]) {
+      total[key] += macros?.[key] ?? 0;
+    }
+  }
+  return total;
+}
+
 export function iRecipeToRecipe(
   iRecipe: IRecipe,
   imageUrl?: string,
@@ -74,5 +87,6 @@ export function iRecipeToRecipe(
     parts: iRecipe.components.map((component) =>
       componentToRecipePart(component, scaleFactor)
     ),
+    macrosPerServing: sumMacrosPerServing(iRecipe.components),
   };
 }

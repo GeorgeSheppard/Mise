@@ -35,6 +35,14 @@ export interface IRecipeIngredient {
   quantity: IQuantity;
 }
 
+export interface IMacros {
+  calories: number;
+  protein: number;
+  carbohydrates: number;
+  fat: number;
+  fibre: number;
+}
+
 export interface IRecipeComponent {
   name: string;
   uuid: ComponentUuid;
@@ -42,6 +50,7 @@ export interface IRecipeComponent {
   instructions: IInstruction[];
   storeable?: boolean;
   servings?: number;
+  macros?: IMacros;
 }
 
 export interface IRecipe {
